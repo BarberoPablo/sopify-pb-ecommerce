@@ -1,0 +1,74 @@
+<div class="featured-product" style="background-color: {{ section.settings.background_color }}; padding: 2rem;">
+  <h1>{{ section.settings.heading_text }}</h1>
+
+  {% assign product_handle = section.settings.selected_product | default: 'wireless-headphones' %}
+  {% assign product = all_products[product_handle] %}
+
+  {% if product %}
+    <div class="product">
+      <img
+        src="{{ product.featured_image | image_url: width: 500, height: 500, crop: 'center' }}"
+        alt="{{ product.title }}"
+        width="200"
+        height="200"
+        loading="lazy"
+      >
+      <div class="product-info">
+        <h2>{{ product.title }}</h2>
+        <p>{{ product.price | money }}</p>
+        <p>{{ product.description | truncate: 100 }}</p>
+      </div>
+      <div>
+        {% for option in product.options_with_values %}
+          <label for="option-{{ forloop.index }}-{{ product.id }}">{{ option.name }}</label>
+          <select id="option-{{ forloop.index }}-{{ product.id }}" name="options[{{ option.name }}]">
+            {% for value in option.values %}
+              <option value="{{ value | escape }}">{{ value }}</option>
+            {% endfor %}
+          </select>
+        {% endfor %}
+      </div>
+      <input type="hidden" name="id" value="{{ product.selected_or_first_available_variant.id }}" id="variant-id">
+      <button id="add-to-cart">Add to Cart</button>
+    </div>
+
+  {% else %}
+    <p>Product not found. Please select a valid product in the section settings.</p>
+  {% endif %}
+</div>
+
+<script src="{{ 'featured-product.js' | asset_url }}" defer></script>
+<script>
+  window.productVariants = {{ product.variants | json }};
+</script>
+
+{% schema %}
+{
+  "name": "Featured Product",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading_text",
+      "label": "Heading Text",
+      "default": "Featured Product"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background Color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "product",
+      "id": "selected_product",
+      "label": "Select a product"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Featured Product",
+      "category": "Homepage"
+    }
+  ]
+}
+{% endschema %}
