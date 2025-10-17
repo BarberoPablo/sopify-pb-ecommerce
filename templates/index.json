@@ -9,12 +9,12 @@
  */
 {
   "sections": {
-    "main": {
-      "type": "hello-world",
+    "featured_product": {
+      "type": "featured-product",
       "settings": {}
     }
   },
   "order": [
-    "main"
+    "featured_product"
   ]
 }
